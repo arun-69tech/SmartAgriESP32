@@ -1,0 +1,85 @@
+Smart Agriculture Monitoring and Irrigation System (ESP32)
+
+PROJECT FOLDER
+- SmartAgriESP32/
+  - SmartAgriESP32.ino
+  - requirements.txt
+  - pinout.txt
+  - command.txt
+
+HARDWARE REQUIRED
+- ESP32 Dev Module (38 pin)
+- DHT22 Temperature and Humidity Sensor
+- 2 x Resistive Soil Moisture Sensors (analog output)
+- 3 x Single Channel Relay Inputs (active-low control)
+- 3 x DC Water Pumps
+- 2 x Buck converters:
+  - Buck #1 for ESP32 VIN power path
+  - Buck #2 for DC pump power path
+- 1 x 1N4007 diode between Buck #1 output and ESP32 VIN line
+- 10k pull-up resistors on relay input lines (IN to relay VCC)
+- Common ground wiring across ESP32, relay control ground, and pump power ground
+- Jumper wires and stable external source supply
+
+SOFTWARE REQUIRED
+- Arduino IDE 1.8.19+ (or 2.x)
+- ESP32 Arduino Core package (Board Manager)
+  - Board selection: ESP32 Dev Module
+
+ARDUINO LIBRARIES REQUIRED
+- Built-in with ESP32 core:
+  - BluetoothSerial.h
+- External library to install:
+  - DHT sensor library by Adafruit (DHT.h)
+
+OPTIONAL (RECOMMENDED)
+- Adafruit Unified Sensor (helper dependency for some DHT setups)
+
+CURRENT CONTROL LOGIC (IMPLEMENTED)
+- Relay type: ACTIVE-LOW
+  - RELAY_ON = LOW
+  - RELAY_OFF = HIGH
+- Boot safety:
+  - Relay GPIOs initialized first and forced OFF
+  - 10-second startup stabilization delay before BT and sensor init
+- Soil sensing cycle:
+  - Soil check interval: every 60000 ms (1 minute)
+  - Soil sensor power ON window before reading: 10000 ms (10 seconds)
+  - 5 ADC samples per sensor averaged
+  - Soil sensors powered OFF immediately after sampling
+- Auto watering behavior (Pump1/Pump2):
+  - If moisture < threshold (35%), pump turns ON
+  - Pump runs fixed 10000 ms (10 seconds)
+  - Pump turns OFF and waits until next soil cycle decision
+- Pump3 temperature behavior:
+  - ON at temperature >= 35.0 C
+  - OFF at temperature <= 32.0 C
+- Anti-chatter safety:
+  - Minimum relay switching interval: 5000 ms
+
+BLUETOOTH MODES
+- AUTO mode:
+  - Soil logic controls Pump1/Pump2
+  - Temperature logic controls Pump3
+  - Manual pump commands are blocked
+- MANUAL mode:
+  - User controls all 3 pumps by Bluetooth commands
+  - Soil auto-control disabled for pump decisions
+
+BLUETOOTH COMMANDS
+- MODE:AUTO
+- MODE:MANUAL
+- AUTOON (legacy alias)
+- AUTOOFF (legacy alias)
+- P1ON
+- P1OFF
+- P2ON
+- P2OFF
+- P3ON
+- P3OFF
+- STATUS
+
+BUILD TARGET
+- Board: ESP32 Dev Module
+- Framework: Arduino
+- ADC range reference: 0..4095

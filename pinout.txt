@@ -1,0 +1,44 @@
+ESP32 Smart Agriculture System Pinout
+
+DIGITAL OUTPUT PINS (RELAYS / PUMPS)
+- GPIO 32 -> Relay 1 IN -> Pump 1
+- GPIO 33 -> Relay 2 IN -> Pump 2
+- GPIO 27 -> Relay 3 IN -> Pump 3 (temperature sprinkler/cooling)
+- Relay logic in firmware: LOW = ON, HIGH = OFF (ACTIVE-LOW)
+
+SOIL SENSOR POWER CONTROL
+- GPIO 25 -> Soil Moisture Sensor 1 VCC control
+- GPIO 26 -> Soil Moisture Sensor 2 VCC control
+- Power logic during read cycle:
+  - HIGH = sensor powered
+  - LOW = sensor off
+
+SENSOR INPUT PINS
+- GPIO 4  -> DHT22 Data
+- GPIO 34 -> Soil Moisture Sensor 1 Analog Output (A0)
+- GPIO 35 -> Soil Moisture Sensor 2 Analog Output (A0)
+
+COMMUNICATION
+- Bluetooth Classic Serial
+  - Device name: AgriESP32
+
+STARTUP SAFETY LOGIC
+- At boot, relay pins are configured first and forced OFF:
+  - pinMode(GPIO32/33/27, OUTPUT)
+  - digitalWrite(GPIO32/33/27, HIGH)
+- Stabilization delay: 10 seconds before Bluetooth and sensor initialization
+
+POWER ARCHITECTURE (CURRENT)
+- Buck Converter #1 -> 1N4007 diode -> ESP32 VIN
+- Buck Converter #2 -> DC pump power rail
+- Relay module powered from ESP32 3.3V rail (as currently wired)
+- All grounds must be common:
+  - ESP32 GND
+  - Relay control GND
+  - Pump supply GND
+  - Sensor GND
+
+NOTES
+- GPIO34 and GPIO35 are input-only (correct for analog sensing)
+- Keep relay input wires short and stable
+- 10k pull-up resistors from relay IN pins to relay VCC are recommended/used

@@ -1,0 +1,26 @@
+SmartAgriESP32 Bluetooth Commands
+================================
+
+Mode Commands
+- MODE:AUTO      -> Enable automatic mode
+- MODE:MANUAL    -> Enable manual mode
+
+Legacy Mode Commands (also supported)
+- AUTOON         -> Enable automatic mode
+- AUTOOFF        -> Enable manual mode
+
+Pump Manual Commands (only work in MANUAL mode)
+- P1ON           -> Turn Pump 1 ON
+- P1OFF          -> Turn Pump 1 OFF
+- P2ON           -> Turn Pump 2 ON
+- P2OFF          -> Turn Pump 2 OFF
+- P3ON           -> Turn Pump 3 ON
+- P3OFF          -> Turn Pump 3 OFF
+
+Status Command
+- STATUS         -> Print full system status
+
+Notes
+- Commands are case-insensitive (code converts to uppercase).
+- Send each command as a full line (newline recommended).
+- In AUTO mode, manual pump commands are blocked.
